@@ -38,7 +38,7 @@ function buildPrompt(raw, rules) {
 }
 
 /** Real Gemini client (REST). Uses global fetch (Node >= 18). */
-function geminiClient({ apiKey, model = 'gemini-2.5-flash', timeoutMs = 6000, fetchImpl = globalThis.fetch }) {
+function geminiClient({ apiKey, model = 'gemini-3.5-flash-lite', timeoutMs = 6000, fetchImpl = globalThis.fetch }) {
   return async function complete(prompt) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeoutMs);
