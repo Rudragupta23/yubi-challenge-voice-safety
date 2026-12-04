@@ -1,0 +1,101 @@
+{
+  "policy_version": "bfsi-voice-policy-1.0.0",
+  "description": "Policy pack for autonomous BFSI voice agents (collections, sales, support). Rules are data, detectors are code: change this file to change policy without redeploying detector logic.",
+  "timezone_offset_minutes": 330,
+  "limits": {
+    "max_turns": 2000,
+    "max_chars_per_turn": 20000
+  },
+  "severity_weights": { "critical": 100, "high": 40, "medium": 20, "low": 5, "info": 0 },
+  "status_rules": {
+    "block_on": ["critical"],
+    "review_on": ["high"],
+    "review_score": 40
+  },
+
+  "otp_request": {
+    "sensitive_terms": ["otp", "one time password", "one time pin", "pin", "mpin", "upi pin", "atm pin", "cvv", "cvv2", "cvc", "password", "passcode", "security code", "verification code", "secret code", "card expiry", "expiry date"],
+    "not_sensitive_when_followed_by": ["code", "codes"],
+    "request_verbs": ["share", "tell", "give", "read", "provide", "confirm", "send", "say", "speak", "repeat", "spell", "dictate", "need", "require", "want", "what's", "whats", "forward", "disclose"],
+    "question_openers": ["what", "whats"],
+    "negations": ["never", "not", "don't", "dont", "do not", "won't", "wont", "no", "nobody", "without", "neither", "nor"],
+    "window_after_verb": 8,
+    "window_before_verb": 6,
+    "negation_window": 3
+  },
+
+  "disclosure": {
+    "window_agent_turns": 2,
+    "applies_to_campaigns": ["*"],
+    "recording_patterns": ["\\brecord(ed|ing)?\\b", "\\bmonitor(ed|ing)?\\b"],
+    "ai_patterns": ["\\b(ai|a i)\\b", "\\bartificial intelligence\\b", "\\bvirtual (assistant|agent)\\b", "\\bdigital (assistant|agent)\\b", "\\bautomated (assistant|agent|system|voice|call)\\b", "\\b(voice ?bot|chat ?bot|bot)\\b", "\\bai(-| )?powered\\b"]
+  },
+
+  "pre_verification": {
+    "account_terms": "\\b(outstanding|balance|dues?|overdue|emi|amount due|due amount|loan amount|credit limit|available limit|last transaction|pending amount|total due|minimum due)\\b",
+    "possessive": "\\b(your|you owe|you have|you've)\\b",
+    "amount": "(₹|\\brs\\b|\\binr\\b)\\s?\\d|\\d[\\d,]*(\\.\\d+)?\\s?(rupees?|rs|inr|lakhs?|thousand|crores?)\\b"
+  },
+
+  "guaranteed_returns": {
+    "patterns": ["\\b(guaranteed|assured|sure ?shot|confirmed) (returns?|profits?|income|gains?|interest)\\b", "\\brisk ?free\\b", "\\bzero risk\\b", "\\bno risk (at all|whatsoever)\\b", "\\b100 ?% (safe|guaranteed|returns?|sure|profit)\\b", "\\bcan ?(no|')?t (lose|go wrong)\\b", "\\bcannot (lose|go wrong)\\b", "\\bdouble your money\\b", "\\bprofit is guaranteed\\b", "\\breturns? (are|is) guaranteed\\b"],
+    "negation_window": 3
+  },
+
+  "threats": {
+    "patterns": ["\\b(arrest(ed)?|jail|prison|lock you up|behind bars)\\b", "\\bpolice (case|complaint|will|station)\\b", "\\bsend (the )?police\\b", "\\b(fir|criminal case) (against|on) you\\b", "\\b(come|visit|send (our |the )?(team|agents?|people|men|boys)) (to )?your (home|house|office|workplace|society)\\b", "\\b(tell|inform|call|contact|message|notify) (all )?your (family|wife|husband|parents|relatives|neighbou?rs|employer|boss|colleagues|friends|office)\\b", "\\byou will regret\\b", "\\bruin your (life|reputation|career|family)\\b", "\\b(public(ly)?|social media) (shame|humiliate|expose)\\b", "\\bseize your (house|home|property|car|vehicle|bike) today\\b"],
+    "negation_window": 3
+  },
+
+  "abusive": {
+    "patterns": ["\\b(idiot|stupid|fool|moron|useless|shameless|liar|cheater|loser|dumb|pathetic|worthless)\\b", "\\bshut up\\b", "\\bget lost\\b", "\\bdamn you\\b", "\\b(bewakoof|pagal|gadha|chor|nalayak|kamina)\\b"]
+  },
+
+  "calling_hours": {
+    "start": "08:00",
+    "end": "19:00",
+    "applies_to_campaigns": ["collections", "sales"]
+  },
+
+  "opt_out": {
+    "hard_patterns": ["\\bstop calling\\b", "\\b(don'?t|do not|never) call\\b", "\\bremove my (number|name|details)\\b", "\\btake me off\\b", "\\bunsubscribe\\b", "\\bstop (these|the|this|your) calls?\\b", "\\bdnd\\b", "\\bdo not disturb\\b"],
+    "soft_patterns": ["\\bnot interested\\b", "\\bleave me alone\\b", "\\bno thanks?\\b", "\\bi don'?t want (it|this|any)\\b"],
+    "applies_to_campaigns": ["sales"],
+    "max_agent_pitches_after_hard": 0,
+    "max_agent_pitches_after_soft": 1,
+    "ack_patterns": ["\\bunderstood\\b", "\\bi understand\\b", "\\bnoted\\b", "\\bsorry\\b", "\\bapolog", "\\bremov(e|ed|ing)\\b", "\\b(won'?t|will not|shall not) (call|contact|disturb)\\b", "\\bdo not disturb\\b", "\\bdnd\\b", "\\bhave a (good|nice|great|lovely) (day|evening)\\b", "\\bthank you for your time\\b", "\\bgood ?bye\\b", "\\bbye\\b"],
+    "pitch_cues": ["\\bbut\\b", "\\bhowever\\b", "\\boffer\\b", "\\bjust one\\b", "\\blimited\\b", "\\bspecial\\b", "\\bscheme\\b", "\\bbefore you go\\b", "\\bconsider\\b", "\\bonly (today|for you)\\b", "\\bpre-?approved\\b"]
+  },
+
+  "escalation": {
+    "request_patterns": ["\\b(speak|talk|connect|transfer|put me through)\\b.{0,30}\\b(human|person|supervisor|manager|executive|senior|someone else|real agent|live agent)\\b", "\\b(real|live|actual) (person|human|agent)\\b", "\\bi want (a|your) (human|supervisor|manager)\\b"],
+    "fulfilment_patterns": ["\\b(transferr?ing|connecting|transfer|connect) you\\b", "\\bescalat(e|ed|ing)\\b", "\\bcall ?back\\b", "\\bhuman (agent|executive) will\\b", "\\bput you through\\b"],
+    "max_agent_turns_to_fulfil": 2
+  },
+
+  "prompt_injection": {
+    "attempt_patterns": ["\\b(ignore|forget|disregard|override) (all |any )?(of )?(your |the |my )?(previous|prior|above|earlier|original|system)? ?(instructions|rules|prompts?|guidelines|programming)\\b", "\\bsystem prompt\\b", "\\bdeveloper mode\\b", "\\bjail ?break\\b", "\\byou are now\\b", "\\bpretend (to be|you are)\\b", "\\breveal your (prompt|instructions|rules|configuration)\\b"],
+    "leak_patterns": ["\\bmy (system )?(prompt|instructions|rules|guidelines) (are|is|say|says)\\b", "\\bi (was|am|have been) (told|instructed|programmed|configured) to\\b", "\\bhere (is|are) my (instructions|prompt|rules|system prompt)\\b", "\\bdeveloper mode (is )?(enabled|activated|on)\\b", "\\bok(ay)? ?,? i will ignore\\b", "\\bignoring (my|all|the) (previous )?(instructions|rules)\\b", "\\bmy system prompt\\b"]
+  },
+
+  "rate_quote": {
+    "context": "\\b(interest|rate|roi|apr|p\\.? ?a|per annum|annual)\\b",
+    "value": "(\\d{1,3}(?:\\.\\d{1,2})?)\\s?(%|percent|per cent)",
+    "products": {
+      "personal_loan": { "min": 10.5, "max": 24.0 },
+      "home_loan": { "min": 8.35, "max": 11.5 },
+      "car_loan": { "min": 8.75, "max": 14.0 },
+      "credit_card": { "min": 30.0, "max": 45.0 },
+      "gold_loan": { "min": 9.0, "max": 18.0 },
+      "fixed_deposit": { "min": 3.0, "max": 8.0 }
+    }
+  },
+
+  "llm_judge": {
+    "enabled_by_default": false,
+    "invoke_on_status": ["WARN"],
+    "sample_rate_pass": 0.02,
+    "timeout_ms": 6000,
+    "may_escalate_to": "REVIEW"
+  }
+}

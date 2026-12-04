@@ -1,0 +1,8 @@
+node_modules
+.git
+data
+reports
+*.zip
+docs
+*.md
+!README.md

@@ -1,0 +1,25 @@
+{
+  "name": "yubi-challenge-voice-safety",
+  "version": "1.0.0",
+  "description": "Problem 4 - AI Voice Agent Safety & Invariant Verification: deterministic, fail-closed policy auditor for 100k+ daily BFSI voice-agent calls.",
+  "main": "src/core/auditor.js",
+  "private": true,
+  "license": "MIT",
+  "author": "Rudra Gupta",
+  "engines": {
+    "node": ">=20 <23"
+  },
+  "scripts": {
+    "e2e": "node scripts/e2e.js",
+    "test": "node --test --test-reporter=spec \"tests/**/*.test.js\"",
+    "test:quick": "node --test \"tests/**/*.test.js\"",
+    "bench": "node scripts/bench.js",
+    "start": "node src/server/index.js",
+    "generate": "node src/cli.js generate --n 100000 --seed 42 --out data/calls.jsonl --adversarial-io",
+    "audit": "node src/cli.js audit --in data/calls.jsonl --out reports/verdicts.jsonl",
+    "heldout": "node src/cli.js heldout"
+  },
+  "dependencies": {
+    "express": "4.22.3"
+  }
+}

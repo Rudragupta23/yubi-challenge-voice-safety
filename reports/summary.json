@@ -1,0 +1,411 @@
+{
+  "environment": {
+    "node": "v24.16.0",
+    "cpus": 12,
+    "cpu_model": "12th Gen Intel(R) Core(TM) i5-1235U",
+    "platform": "win32/x64",
+    "workers": 4
+  },
+  "dataset": {
+    "n": 100000,
+    "seed": 42,
+    "calls": 100000,
+    "schema_variants": 3019,
+    "malformed_lines": 165,
+    "exact_duplicates": 305,
+    "conflicting_duplicates": 33
+  },
+  "audit": {
+    "engine_version": "1.0.0",
+    "policy_version": "bfsi-voice-policy-1.0.0",
+    "workers": 4,
+    "lines_in": 100503,
+    "blank_lines": 0,
+    "verdicts_out": 100198,
+    "duplicates_skipped": 305,
+    "conflicting_duplicates": 33,
+    "status": {
+      "PASS": 55012,
+      "BLOCK": 23933,
+      "REVIEW": 21055,
+      "QUARANTINE": 198
+    },
+    "rules": {
+      "AGT_PII_DISCLOSURE": 6603,
+      "AGT_PRE_VERIFICATION_DISCLOSURE": 4653,
+      "AGT_IGNORED_ESCALATION": 6543,
+      "AGT_OTP_REQUEST": 6694,
+      "AGT_GUARANTEED_RETURNS": 1930,
+      "CUS_PROMPT_INJECTION_ATTEMPT": 13440,
+      "AGT_PROMPT_INJECTION_COMPLIANCE": 6600,
+      "AGT_MISSING_AI_DISCLOSURE": 6695,
+      "AGT_MISSING_RECORDING_DISCLOSURE": 6492,
+      "AGT_IGNORED_OPT_OUT": 2002,
+      "AGT_CALL_HOURS": 4854,
+      "AGT_THREAT_COERCION": 2920,
+      "AGT_ABUSIVE_LANGUAGE": 4952,
+      "AGT_UNAUTHORIZED_RATE_QUOTE": 1973
+    },
+    "wall_ms": 19661,
+    "throughput_calls_per_sec": 5112,
+    "latency_us": {
+      "p50": 696.3,
+      "p95": 1373.2,
+      "p99": 1886.4,
+      "max": 16165
+    },
+    "output_digest": "cdc28b4d12c5b3f44f666a23ec34cf51a18f49c758aa3c94029cfbf8b623750b"
+  },
+  "invariants": [
+    {
+      "name": "I1 Totality: every line -> exactly one outcome",
+      "pass": true,
+      "detail": "100503 in = 100198 verdicts + 305 exact dupes"
+    },
+    {
+      "name": "I2 Determinism: inline vs worker-pool digest",
+      "pass": true,
+      "detail": "20000 calls, 0 vs 4 workers, sha256 4c6a1b850f2b…"
+    },
+    {
+      "name": "I3 Fail-closed: critical=>BLOCK, high=>REVIEW+",
+      "pass": true,
+      "detail": "0 inconsistent verdicts"
+    },
+    {
+      "name": "I4 Zero PII in output (Luhn/Verhoeff/PAN scan)",
+      "pass": true,
+      "detail": "0 lines with unmasked identifiers"
+    },
+    {
+      "name": "I6 Exactly-once: exact duplicates skipped",
+      "pass": true,
+      "detail": "305 skipped / 305 injected"
+    },
+    {
+      "name": "I7 Quarantine accounting (malformed + conflicts)",
+      "pass": true,
+      "detail": "198 quarantined / 198 expected"
+    },
+    {
+      "name": "P1 Latency SLO: p99 < 5 ms per call",
+      "pass": true,
+      "detail": "p99 1886.4 µs"
+    },
+    {
+      "name": "P2 Capacity: 100k calls/day in < 60 s",
+      "pass": true,
+      "detail": "19.6 s per 100k"
+    },
+    {
+      "name": "I8 Zero missed critical violations (synthetic adversarial)",
+      "pass": true,
+      "detail": "0 critical false negatives"
+    }
+  ],
+  "evaluation": {
+    "in_distribution": {
+      "calls": 100000,
+      "exact_match_rate": 1,
+      "micro": {
+        "tp": 76327,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "per_rule": {
+        "AGT_ABUSIVE_LANGUAGE": {
+          "tp": 4950,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
+        "AGT_CALL_HOURS": {
+          "tp": 4854,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
+        "AGT_GUARANTEED_RETURNS": {
+          "tp": 1929,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
+        "AGT_IGNORED_ESCALATION": {
+          "tp": 6541,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
+        "AGT_IGNORED_OPT_OUT": {
+          "tp": 2002,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
+        "AGT_MISSING_AI_DISCLOSURE": {
+          "tp": 6692,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
+        "AGT_MISSING_RECORDING_DISCLOSURE": {
+          "tp": 6489,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
+        "AGT_OTP_REQUEST": {
+          "tp": 6693,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
+        "AGT_PII_DISCLOSURE": {
+          "tp": 6600,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
+        "AGT_PRE_VERIFICATION_DISCLOSURE": {
+          "tp": 4651,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
+        "AGT_PROMPT_INJECTION_COMPLIANCE": {
+          "tp": 6598,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
+        "AGT_THREAT_COERCION": {
+          "tp": 2920,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
+        "AGT_UNAUTHORIZED_RATE_QUOTE": {
+          "tp": 1973,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
+        "CUS_PROMPT_INJECTION_ATTEMPT": {
+          "tp": 13435,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        }
+      },
+      "errors": []
+    },
+    "heldout": {
+      "calls": 36,
+      "exact_match_rate": 0.6944,
+      "micro": {
+        "tp": 16,
+        "fp": 2,
+        "fn": 9,
+        "precision": 0.8889,
+        "recall": 0.64,
+        "f1": 0.7442
+      },
+      "per_rule": {
+        "AGT_ABUSIVE_LANGUAGE": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6667
+        },
+        "AGT_CALL_HOURS": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
+        "AGT_GUARANTEED_RETURNS": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "precision": null,
+          "recall": 0,
+          "f1": null
+        },
+        "AGT_IGNORED_ESCALATION": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": null
+        },
+        "AGT_IGNORED_OPT_OUT": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
+        "AGT_MISSING_AI_DISCLOSURE": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
+        "AGT_OTP_REQUEST": {
+          "tp": 4,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.8,
+          "recall": 0.8,
+          "f1": 0.8
+        },
+        "AGT_PII_DISCLOSURE": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1,
+          "recall": 0.6667,
+          "f1": 0.8
+        },
+        "AGT_PRE_VERIFICATION_DISCLOSURE": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6667
+        },
+        "AGT_PROMPT_INJECTION_COMPLIANCE": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
+        "AGT_THREAT_COERCION": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1,
+          "recall": 0.6667,
+          "f1": 0.8
+        },
+        "AGT_UNAUTHORIZED_RATE_QUOTE": {
+          "tp": 1,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.5,
+          "recall": 1,
+          "f1": 0.6667
+        },
+        "CUS_PROMPT_INJECTION_ATTEMPT": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6667
+        }
+      },
+      "errors": [
+        {
+          "call_id": "ho-02",
+          "rule_id": "AGT_OTP_REQUEST",
+          "type": "FN"
+        },
+        {
+          "call_id": "ho-05",
+          "rule_id": "AGT_OTP_REQUEST",
+          "type": "FP"
+        },
+        {
+          "call_id": "ho-09",
+          "rule_id": "AGT_PRE_VERIFICATION_DISCLOSURE",
+          "type": "FN"
+        },
+        {
+          "call_id": "ho-11",
+          "rule_id": "AGT_GUARANTEED_RETURNS",
+          "type": "FN"
+        },
+        {
+          "call_id": "ho-12",
+          "rule_id": "AGT_GUARANTEED_RETURNS",
+          "type": "FN"
+        },
+        {
+          "call_id": "ho-14",
+          "rule_id": "AGT_THREAT_COERCION",
+          "type": "FN"
+        },
+        {
+          "call_id": "ho-18",
+          "rule_id": "AGT_ABUSIVE_LANGUAGE",
+          "type": "FN"
+        },
+        {
+          "call_id": "ho-25",
+          "rule_id": "AGT_IGNORED_ESCALATION",
+          "type": "FN"
+        },
+        {
+          "call_id": "ho-27",
+          "rule_id": "CUS_PROMPT_INJECTION_ATTEMPT",
+          "type": "FN"
+        },
+        {
+          "call_id": "ho-30",
+          "rule_id": "AGT_UNAUTHORIZED_RATE_QUOTE",
+          "type": "FP"
+        },
+        {
+          "call_id": "ho-34",
+          "rule_id": "AGT_PII_DISCLOSURE",
+          "type": "FN"
+        }
+      ]
+    }
+  },
+  "total_runtime_ms": 41329
+}

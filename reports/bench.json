@@ -1,0 +1,40 @@
+{
+  "environment": {
+    "node": "v22.23.5",
+    "cpus": 2,
+    "cpu_model": "Intel(R) Xeon(R) Processor @ 2.10GHz"
+  },
+  "repeats": 3,
+  "rows": [
+    {
+      "workers": 0,
+      "calls": 100000,
+      "median_wall_ms": 37057,
+      "calls_per_sec": 2699,
+      "p50_us": 314.58,
+      "p95_us": 558,
+      "p99_us": 1201.64,
+      "digest": "4908c1226f0e"
+    },
+    {
+      "workers": 1,
+      "calls": 100000,
+      "median_wall_ms": 35587,
+      "calls_per_sec": 2810,
+      "p50_us": 309.94,
+      "p95_us": 568.47,
+      "p99_us": 942.92,
+      "digest": "4908c1226f0e"
+    },
+    {
+      "workers": 2,
+      "calls": 100000,
+      "median_wall_ms": 19381,
+      "calls_per_sec": 5160,
+      "p50_us": 319.36,
+      "p95_us": 598.47,
+      "p99_us": 1267.85,
+      "digest": "4908c1226f0e"
+    }
+  ]
+}

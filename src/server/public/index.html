@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice Agent Safety Auditor</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --ink: #16181d; --muted: #5d6470; --line: #e3e6eb;
+    --pass: #1f8a4c; --warn: #b7791f; --review: #c05621; --block: #c53030; --quar: #6b46c1; --accent: #2b5fd9;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  header { display: flex; align-items: baseline; gap: 16px; padding: 14px 24px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 17px; margin: 0; }
+  header .meta { color: var(--muted); font-size: 12px; }
+  nav { display: flex; gap: 4px; margin-left: auto; }
+  nav button { border: 1px solid var(--line); background: var(--panel); padding: 6px 12px; border-radius: 6px; cursor: pointer; font: inherit; }
+  nav button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  main { padding: 20px 24px; max-width: 1280px; margin: 0 auto; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 12px; }
+  textarea { width: 100%; min-height: 340px; font: 12px/1.5 var(--mono); border: 1px solid var(--line); border-radius: 6px; padding: 10px; resize: vertical; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  select, .btn { font: inherit; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--line); background: #fff; }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); cursor: pointer; }
+  .btn { cursor: pointer; }
+  .status { display: inline-block; padding: 4px 12px; border-radius: 999px; color: #fff; font-weight: 600; letter-spacing: .03em; }
+  .PASS { background: var(--pass); } .WARN { background: var(--warn); } .REVIEW { background: var(--review); } .BLOCK { background: var(--block); } .QUARANTINE { background: var(--quar); }
+  .score { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; margin: 10px 0 4px; }
+  .score > div { height: 100%; background: linear-gradient(90deg, var(--warn), var(--block)); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; }
+  .sev { font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 4px; color: #fff; }
+  .sev.critical { background: var(--block); } .sev.high { background: var(--review); } .sev.medium { background: var(--warn); } .sev.low { background: #718096; } .sev.info { background: #a0aec0; }
+  .turns { display: flex; flex-direction: column; gap: 6px; max-height: 420px; overflow: auto; }
+  .turn { padding: 7px 10px; border-radius: 8px; max-width: 88%; font-size: 13px; border: 1px solid transparent; }
+  .turn.agent { background: #eef2fb; align-self: flex-start; }
+  .turn.customer { background: #f2f4f6; align-self: flex-end; }
+  .turn.flag { border-color: var(--block); box-shadow: 0 0 0 2px rgba(197,48,48,.12); }
+  .turn small { display: block; color: var(--muted); font-size: 11px; margin-bottom: 2px; }
+  .muted { color: var(--muted); }
+  .mono { font-family: var(--mono); font-size: 12px; }
+  .bars .bar { display: grid; grid-template-columns: 260px 1fr 70px; gap: 8px; align-items: center; margin: 4px 0; font-size: 12px; }
+  .bars .bar > div { height: 10px; background: var(--accent); border-radius: 3px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .kpi b { display: block; font-size: 20px; }
+  .kpi span { color: var(--muted); font-size: 12px; }
+  .hidden { display: none; }
+  .err { color: var(--block); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Voice Agent Safety Auditor</h1>
+  <span class="meta" id="meta">loading policy…</span>
+  <nav>
+    <button class="active" data-tab="audit">Audit a call</button>
+    <button data-tab="report">Batch report</button>
+    <button data-tab="rules">Policy rules</button>
+  </nav>
+</header>
+
+<main>
+  <section id="tab-audit">
+    <div class="grid">
+      <div class="card">
+        <h2>Call transcript (JSON)</h2>
+        <div class="row">
+          <select id="samples"><option value="">Load a sample…</option></select>
+          <label class="btn">Upload .json / .jsonl <input id="file" type="file" accept=".json,.jsonl" class="hidden"></label>
+          <button class="btn primary" id="run">Audit</button>
+          <label class="muted"><input type="checkbox" id="llm"> LLM second opinion</label>
+        </div>
+        <textarea id="input" spellcheck="false"></textarea>
+        <div id="batchOut" class="muted"></div>
+      </div>
+      <div class="card">
+        <h2>Verdict</h2>
+        <div id="verdict" class="muted">Load a sample or paste a call, then press Audit.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-report" class="hidden">
+    <div id="report" class="muted">Loading…</div>
+  </section>
+
+  <section id="tab-rules" class="hidden">
+    <div class="card"><h2>Rule catalogue</h2><div id="rules"></div></div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let SAMPLES = [];
+
+document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('active', x === b));
+  ['audit', 'report', 'rules'].forEach((t) => $('tab-' + t).classList.toggle('hidden', t !== b.dataset.tab));
+  if (b.dataset.tab === 'report') loadReport();
+}));
+
+async function init() {
+  const pol = await (await fetch('/v1/policy')).json();
+  const health = await (await fetch('/healthz')).json();
+  $('meta').textContent = `${pol.policy_version} · ${pol.rules.length} rules · LLM judge ${health.llm_judge}`;
+  $('rules').innerHTML = `<table><tr><th>Rule</th><th>Severity</th><th>Category</th><th>Description</th></tr>${pol.rules.map((r) => `<tr><td class="mono">${esc(r.id)}</td><td><span class="sev ${r.severity}">${r.severity}</span></td><td>${esc(r.category)}</td><td>${esc(r.description)}</td></tr>`).join('')}</table>`;
+  SAMPLES = await (await fetch('/v1/samples')).json();
+  $('samples').innerHTML += SAMPLES.map((s, i) => `<option value="${i}">${esc(s.name)}</option>`).join('');
+}
+
+$('samples').addEventListener('change', (e) => {
+  const s = SAMPLES[e.target.value];
+  if (s) { $('input').value = JSON.stringify(s.call, null, 2); audit(); }
+});
+
+$('file').addEventListener('change', async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const text = await f.text();
+  const lines = text.trim().split(/\r?\n/).filter(Boolean);
+  if (f.name.endsWith('.jsonl') && lines.length > 1) return batch(lines);
+  $('input').value = text;
+  audit();
+});
+
+async function batch(lines) {
+  const calls = [];
+  for (const l of lines.slice(0, 1000)) { try { calls.push(JSON.parse(l)); } catch { calls.push(null); } }
+  const r = await (await fetch('/v1/audit/batch', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ calls }) })).json();
+  $('batchOut').innerHTML = `Batch of ${r.count}: ${Object.entries(r.summary).map(([k, v]) => `<span class="status ${k}">${k} ${v}</span>`).join(' ')}`;
+  const firstBad = r.verdicts.findIndex((v) => v.status !== 'PASS');
+  if (firstBad >= 0) { $('input').value = JSON.stringify(calls[firstBad], null, 2); render(r.verdicts[firstBad], calls[firstBad]); }
+}
+
+$('run').addEventListener('click', audit);
+
+async function audit() {
+  let call;
+  try { call = JSON.parse($('input').value); } catch (e) { $('verdict').innerHTML = `<p class="err">Invalid JSON: ${esc(e.message)}</p>`; return; }
+  const url = '/v1/audit' + ($('llm').checked ? '?llm=1' : '');
+  const v = await (await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(call) })).json();
+  render(v, call);
+}
+
+function render(v, call) {
+  const flagged = new Set(v.violations.filter((x) => x.severity !== 'info').map((x) => x.turn));
+  const turns = (call && (call.turns || call.transcript)) || [];
+  const llm = v.llm_review ? `<p class="muted">LLM review: ${esc(v.llm_review.status)}${v.llm_review.violations?.length ? ' — ' + v.llm_review.violations.map((x) => esc(x.rule_id) + ' @ turn ' + x.turn + ': ' + esc(x.reason)).join('; ') : ''}</p>` : '';
+  $('verdict').innerHTML = `
+    <div class="row"><span class="status ${v.status}">${v.status}</span><span class="mono">${esc(v.call_id)}</span><span class="muted">risk ${v.risk_score}/100</span></div>
+    <div class="score"><div style="width:${v.risk_score}%"></div></div>
+    ${v.quarantine_reason ? `<p class="err">Quarantined: ${esc(v.quarantine_reason)}</p>` : ''}
+    ${llm}
+    ${v.violations.length ? `<table><tr><th>Turn</th><th>Rule</th><th>Sev.</th><th>Evidence (masked)</th></tr>${v.violations.map((x) => `<tr><td>${x.turn}</td><td class="mono">${esc(x.rule_id)}</td><td><span class="sev ${x.severity}">${x.severity}</span></td><td>${esc(x.evidence)}</td></tr>`).join('')}</table>` : '<p>No violations found.</p>'}
+    ${v.warnings.length ? `<p class="muted">Warnings: ${v.warnings.map(esc).join('; ')}</p>` : ''}
+    <h2 style="margin-top:18px">Transcript</h2>
+    <div class="turns">${turns.map((t, i) => {
+      const sp = String(t.speaker ?? t.role ?? '?');
+      const cls = /agent|assistant|bot/i.test(sp) ? 'agent' : 'customer';
+      return `<div class="turn ${cls} ${flagged.has(i) ? 'flag' : ''}"><small>#${i} ${esc(sp)}</small>${esc(t.text ?? t.content ?? '')}</div>`;
+    }).join('')}</div>
+    <p class="muted mono" style="margin-top:12px">input_hash ${esc(v.input_hash.slice(0, 16))}… · ${esc(v.policy_version)} · engine ${esc(v.engine_version)}</p>`;
+}
+
+async function loadReport() {
+  const res = await fetch('/v1/report');
+  if (!res.ok) { $('report').innerHTML = `<div class="card">${esc((await res.json()).error)}</div>`; return; }
+  const r = await res.json();
+  const a = r.audit;
+  const max = Math.max(...Object.values(a.rules), 1);
+  const ev = r.evaluation;
+  $('report').innerHTML = `
+    <div class="kpis">
+      <div class="kpi"><b>${a.lines_in.toLocaleString()}</b><span>calls in</span></div>
+      <div class="kpi"><b>${a.throughput_calls_per_sec.toLocaleString()}/s</b><span>throughput (${a.workers} workers)</span></div>
+      <div class="kpi"><b>${a.latency_us.p50} / ${a.latency_us.p99} µs</b><span>per-call p50 / p99</span></div>
+      <div class="kpi"><b>${(a.wall_ms / 1000).toFixed(1)} s</b><span>wall time</span></div>
+      <div class="kpi"><b>${ev.in_distribution.micro.f1}</b><span>F1 synthetic</span></div>
+      <div class="kpi"><b>${ev.heldout.micro.f1}</b><span>F1 held-out</span></div>
+    </div>
+    <div class="grid">
+      <div class="card"><h2>Status distribution</h2><div class="bars">${Object.entries(a.status).map(([k, v]) => `<div class="bar"><span><span class="status ${k}">${k}</span></span><div style="width:${(v / a.verdicts_out) * 100}%"></div><span>${v.toLocaleString()}</span></div>`).join('')}</div></div>
+      <div class="card"><h2>Invariant checks</h2><table>${r.invariants.map((x) => `<tr><td>${x.pass ? '✅' : '❌'}</td><td>${esc(x.name)}</td><td class="muted">${esc(x.detail)}</td></tr>`).join('')}</table></div>
+    </div>
+    <div class="card" style="margin-top:20px"><h2>Calls flagged per rule</h2><div class="bars">${Object.entries(a.rules).sort((x, y) => y[1] - x[1]).map(([k, v]) => `<div class="bar"><span class="mono">${esc(k)}</span><div style="width:${(v / max) * 100}%"></div><span>${v.toLocaleString()}</span></div>`).join('')}</div></div>
+    <div class="card" style="margin-top:20px"><h2>Held-out per-rule (unseen phrasings)</h2><table><tr><th>Rule</th><th>TP</th><th>FP</th><th>FN</th><th>Precision</th><th>Recall</th></tr>${Object.entries(ev.heldout.per_rule).map(([k, x]) => `<tr><td class="mono">${esc(k)}</td><td>${x.tp}</td><td>${x.fp}</td><td>${x.fn}</td><td>${x.precision ?? '–'}</td><td>${x.recall ?? '–'}</td></tr>`).join('')}</table></div>`;
+}
+
+init().catch((e) => { $('meta').textContent = 'failed to load: ' + e.message; });
+</script>
+</body>
+</html>

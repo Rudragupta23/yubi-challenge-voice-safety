@@ -1,0 +1,6 @@
+node_modules/
+data/*.jsonl
+!data/sample_calls.jsonl
+reports/verdicts.jsonl
+*.zip
+.env
