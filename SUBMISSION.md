@@ -2,7 +2,7 @@
 **Candidate Name:** Rudra Gupta
 **Institution & Roll Identifier:** Vellore Institute of Technology, Bhopal | 23BCE10068
 **GitHub Repository Link:** https://github.com/Rudragupta23/yubi-challenge-voice-safety
-**Target Commit Hash:** `<FILL_SHA>`
+**Target Commit Hash:** `126331c430301a221c64724d31724f1dfacb0865`
 
 ## 1. Problem Definition
 A lender's AI voice agents make ~100,000 calls a day. Each call must be audited for breaches: OTP requests, PII leaks, missing AI or recording disclosures, threats, mis-selling, hallucinated rates, ignored opt-outs and escalations, calls outside RBI hours, and prompt-injection compliance. The auditor itself must be provably safe: it never drops a call, never passes unreadable input, never leaks PII, and is deterministic.
